@@ -11,6 +11,11 @@ on:
 permissions:
   contents: write      # jobs.db wapas repo mein save karne ke liye
 
+# Ek waqt mein ek hi run. Do run saath chalein to dono jobs.db push karne mein takrayenge.
+concurrency:
+  group: job-finder
+  cancel-in-progress: false
+
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -44,4 +49,6 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add jobs.db
           git diff --cached --quiet || git commit -m "jobs.db update $(date +%F)"
+          # Run ke beech koi aur commit aa gaya ho (jaise tumhara push), to pehle use le aao
+          git pull --rebase origin main
           git push
