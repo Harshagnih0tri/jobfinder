@@ -1,0 +1,47 @@
+# Roz subah GitHub ke server pe job-finder chalata hai. Laptop on hona zaroori nahi.
+name: Daily job finder
+
+on:
+  schedule:
+    # Cron UTC mein hota hai. 03:23 UTC = 08:53 IST.
+    # :00 pe mat rakhna, us waqt GitHub pe bheed hoti hai aur run late ho jaata hai.
+    - cron: "23 3 * * *"
+  workflow_dispatch:   # GitHub pe "Run workflow" button se haath se bhi chala sakte ho
+
+permissions:
+  contents: write      # jobs.db wapas repo mein save karne ke liye
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Find and send jobs
+        env:
+          # Keys GitHub Secrets se aati hain. Code ya logs mein kabhi nahi dikhti.
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python main.py
+
+      # Har run nayi machine pe hota hai. jobs.db commit na karein to kal saari jobs
+      # phir se "nayi" lagengi aur dedupe kaam nahi karega.
+      - name: Save jobs.db
+        if: always()
+        run: |
+          git config user.name "job-finder-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add jobs.db
+          git diff --cached --quiet || git commit -m "jobs.db update $(date +%F)"
+          git push
