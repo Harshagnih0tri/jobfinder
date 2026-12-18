@@ -4,18 +4,19 @@ import os
 import requests
 
 
-def format_jobs(jobs):
+def format_jobs(jobs, platform=""):
     if not jobs:
         return "Aaj koi achhi nayi job nahi mili. Kal phir dekhte hain."
 
-    lines = [f"<b>Aaj ki top {len(jobs)} jobs</b>\n"]
+    title = f"{platform}: top {len(jobs)}" if platform else f"Aaj ki top {len(jobs)} jobs"
+    lines = [f"<b>{html.escape(title)}</b>\n"]
     for i, j in enumerate(jobs, 1):
         e = html.escape
         lines.append(
             f"{i}. <b>{e(j['title'])}</b>\n"
             f"   {e(j['company'])} · {e(j['location'])}\n"
             f"   Score {j['score']}/10: {e(j['reason'])}\n"
-            f"   <a href=\"{e(j['url'])}\">Apply ({e(j['source'])})</a>\n"
+            f"   <a href=\"{e(j['url'])}\">Apply on {e(j['source'])}</a>\n"
         )
     return "\n".join(lines)
 

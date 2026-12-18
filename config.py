@@ -16,6 +16,18 @@ SEARCH_QUERIES = [
     "graduate engineer trainee",
 ]
 
+# Apify wale platforms (Naukri, LinkedIn, Indeed, Internshala, Instahyre) ki queries.
+# Har query = ek paid Apify run, isliye kam aur broad rakho.
+# Kharcha ~$4/mahina, Apify ke $5 free credit ke andar. Badhane se pehle Apify billing dekh lena.
+APIFY_QUERIES = [
+    "software engineer",
+    "python developer",
+    "machine learning engineer",
+    "data analyst",
+]
+APIFY_RESULTS_PER_QUERY = 8
+INSTAHYRE_MAX = 15
+
 LOCATION = "bangalore"
 # Experience: isse zyada saal maangne wali job code hi hata dega (LLM tak nahi jayegi)
 MAX_YEARS = 2
@@ -23,11 +35,11 @@ MAX_YEARS = 2
 MAX_DAYS_OLD = 3          # sirf pichhle 3 din ki jobs
 RESULTS_PER_QUERY = 30
 
-# Ek run mein max kitni jobs Groq se score karwani hain (free limit + time bachane ke liye).
+# Groq free limit ~100 requests/din/model. Har platform ki max itni jobs score hongi.
 # Baaki jobs agle run mein score ho jaayengi, kyunki wo DB mein save nahi hoti.
-MAX_TO_SCORE = 40
+MAX_SCORE_PER_SOURCE = 15     # har platform ki max itni jobs score hongi
 
-TOP_N = 5                 # Telegram pe kitni jobs bhejni hain
+TOP_N = 5                 # HAR platform se kitni jobs Telegram pe
 MIN_SCORE = 6             # 10 mein se isse kam score wali jobs nahi bhejega
 
 # Groq ke free models, order mein. Har model ki din ki limit ALAG hai:

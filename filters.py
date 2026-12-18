@@ -44,8 +44,15 @@ def reject_reason(job):
     m = SCAM.search(text)
     if m:
         return f"scam sign: {m.group(0)}"
+    if job.get("agency"):
+        return "agency/consultant posted"
     if SENIOR_TITLE.search(job["title"]):
         return "senior title"
+    if job.get("seniority") in ("Mid-Senior level", "Director", "Executive"):
+        return f"seniority: {job['seniority']}"
+    # Platform ne experience khud bataya ho to wahi sabse pakka hai
+    if job.get("min_years") is not None and job["min_years"] > config.MAX_YEARS:
+        return f"asks {job['min_years']}+ years"
     years = min_years_asked(text)
     if years is not None and years > config.MAX_YEARS:
         return f"asks {years}+ years"

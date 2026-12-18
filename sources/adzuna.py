@@ -4,7 +4,12 @@ Har source ka kaam ek hi hai: jobs laao aur SAME format mein lautao.
 Isse baaki code ko fark nahi padta ki job kahan se aayi.
 """
 import os
+
 import requests
+
+import config
+
+NAME = "Adzuna"
 
 URL = "https://api.adzuna.com/v1/api/jobs/in/search/1"
 
@@ -33,4 +38,11 @@ def fetch(query, location, max_days_old, results):
             "url": r.get("redirect_url", ""),
             "source": "Adzuna",
         })
+    return jobs
+
+
+def fetch_all():
+    jobs = []
+    for q in config.SEARCH_QUERIES:
+        jobs += fetch(q, config.LOCATION, config.MAX_DAYS_OLD, config.RESULTS_PER_QUERY)
     return jobs
