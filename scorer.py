@@ -16,7 +16,7 @@ _client = None
 def _get_client():
     global _client
     if _client is None:
-        _client = Groq(api_key=os.environ["GROQ_API_KEY"])
+        _client = Groq(api_key=os.environ["GROQ_API_KEY"].strip())   # strip: copy-paste ka extra space/Enter hatao
     return _client
 
 

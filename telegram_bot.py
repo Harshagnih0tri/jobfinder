@@ -27,7 +27,7 @@ def send(text):
     resp = requests.post(
         f"https://api.telegram.org/bot{token}/sendMessage",
         json={
-            "chat_id": os.environ["TELEGRAM_CHAT_ID"],
+            "chat_id": os.environ["TELEGRAM_CHAT_ID"].strip(),
             "text": text[:4000],              # Telegram ki limit 4096 hai
             "parse_mode": "HTML",
             "disable_web_page_preview": True,

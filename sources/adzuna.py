@@ -11,8 +11,8 @@ URL = "https://api.adzuna.com/v1/api/jobs/in/search/1"
 
 def fetch(query, location, max_days_old, results):
     params = {
-        "app_id": os.environ["ADZUNA_APP_ID"],
-        "app_key": os.environ["ADZUNA_APP_KEY"],
+        "app_id": os.environ["ADZUNA_APP_ID"].strip(),
+        "app_key": os.environ["ADZUNA_APP_KEY"].strip(),
         "what": query,
         "where": location,
         "max_days_old": max_days_old,
