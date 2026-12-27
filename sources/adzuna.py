@@ -1,7 +1,7 @@
-"""Source 1: Adzuna API (free). Baad mein LinkedIn/Naukri ke liye isi folder mein nayi file banegi.
+"""Adzuna API (free).
 
-Har source ka kaam ek hi hai: jobs laao aur SAME format mein lautao.
-Isse baaki code ko fark nahi padta ki job kahan se aayi.
+Every source does one thing: fetch jobs and return them in the same shape, so the
+rest of the code does not care where a job came from.
 """
 import os
 

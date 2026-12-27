@@ -22,7 +22,7 @@ def fetch_all():
             jobs.append(make_job(
                 NAME, r.get("key"), r.get("title"), employer.get("name"),
                 loc.get("city") or "Bengaluru",
-                r.get("url"),                      # Indeed ka page, jahan tumhari ID hai
+                r.get("url"),                      # the page on Indeed itself
                 description=desc.get("text", ""),
                 agency=r.get("isPlacement"),
             ))

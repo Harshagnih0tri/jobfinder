@@ -13,7 +13,7 @@ def fetch_all():
         items = run("blackfalcondata/internshala-scraper", {
             "query": q,
             "location": "bangalore",
-            "listingType": "job",          # internship nahi, fresher jobs
+            "listingType": "job",          # fresher jobs, not internships
             "maxResults": config.APIFY_RESULTS_PER_QUERY,
             "includeDetails": True,
             "descriptionFormat": "text",

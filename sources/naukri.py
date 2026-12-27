@@ -12,8 +12,8 @@ def fetch_all():
             "keywords": q,
             "location": "bangalore",
             "jobAge": "3",
-            "experience": 0,          # Naukri ka apna filter: fresher ke liye dikhne wali jobs
-            "sort": "f",              # nayi pehle
+            "experience": 0,          # Naukri's own fresher filter
+            "sort": "f",              # newest first
             "limit": config.APIFY_RESULTS_PER_QUERY,
         })
         for r in items:

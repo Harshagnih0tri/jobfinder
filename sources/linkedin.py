@@ -1,5 +1,5 @@
 """LinkedIn, Apify actor valig/linkedin-jobs-scraper (~$0.4 per 1000 jobs).
-Login nahi karta, sirf public job listings padhta hai. Tumhare account pe koi asar nahi.
+Reads public job listings only. It does not log in, so no account is involved.
 """
 import config
 from sources.apify_common import make_job, run
@@ -13,7 +13,7 @@ def fetch_all():
         items = run("valig/linkedin-jobs-scraper", {
             "keywords": q,
             "location": "Bengaluru",
-            "datePosted": "r86400",     # pichhle 24 ghante
+            "datePosted": "r86400",     # last 24 hours
             "limit": config.APIFY_RESULTS_PER_QUERY,
         })
         for r in items:

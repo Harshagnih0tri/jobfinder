@@ -7,11 +7,11 @@ NAME = "Instahyre"
 
 def fetch_all():
     items = run("getascraper/instahyre-jobs-scraper", {
-        "jobFunctionSlugs": [],             # khaali = saari tech functions
+        "jobFunctionSlugs": [],             # empty = all tech functions
         "locations": ["Bangalore"],
         "keywords": config.APIFY_QUERIES,
         "keywordMatch": "any",
-        "includeDetails": True,             # experience aur description ke liye zaroori
+        "includeDetails": True,             # needed for experience and description
         "excludeAgencyPosted": True,
         "maxItems": config.INSTAHYRE_MAX,
         "maxPages": 3,
