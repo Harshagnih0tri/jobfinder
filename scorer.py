@@ -1,7 +1,7 @@
-"""Yahan LLM aata hai. Pipeline ka sirf YE step 'sochne' wala hai, baaki sab fixed code hai.
+"""LLM scoring. This is the only step that needs judgment, the rest is fixed code.
 
-LLM ko profile + job do, wo JSON mein score aur reason lautaye.
-JSON isliye, taaki code usse seedha padh sake (free text parse karna mushkil hota hai).
+The LLM gets the profile and one job, and returns a score and a reason as JSON,
+because JSON is easy for the code to read and free text is not.
 """
 import json
 import os
@@ -16,7 +16,7 @@ _client = None
 def _get_client():
     global _client
     if _client is None:
-        _client = Groq(api_key=os.environ["GROQ_API_KEY"].strip())   # strip: copy-paste ka extra space/Enter hatao
+        _client = Groq(api_key=os.environ["GROQ_API_KEY"].strip())   # strip: a pasted key can carry a stray space or newline
     return _client
 
 
@@ -46,10 +46,10 @@ Description: {description}
 
 
 class OutOfQuota(Exception):
-    """Saare models ki free limit khatam. Aaj ke liye scoring band."""
+    """Every model has used up its free quota, so scoring stops for today."""
 
 
-_model_idx = 0   # abhi kaunsa model use ho raha hai (config.GROQ_MODELS mein index)
+_model_idx = 0   # index of the current model in config.GROQ_MODELS
 
 
 def _next_model(models, why):
@@ -57,11 +57,11 @@ def _next_model(models, why):
     _model_idx += 1
     if _model_idx >= len(models):
         raise OutOfQuota(why)
-    print(f"    {why} -> ab {models[_model_idx]} use karunga", flush=True)
+    print(f"    {why} -> switching to {models[_model_idx]}", flush=True)
 
 
 def score(job, profile, models):
-    # Lamba description = zyada tokens = free limit jaldi khatam. 1500 chars kaafi hain.
+    # Long descriptions use up the free quota faster. 1500 characters are enough.
     job = {**job, "description": job["description"][:1500]}
     prompt = PROMPT.format(profile=profile, **job)
 
@@ -73,22 +73,22 @@ def score(job, profile, models):
                 model=model,
                 messages=[{"role": "user", "content": prompt}],
                 response_format={"type": "json_object"},
-                temperature=0,       # same job ko har baar same score mile
+                temperature=0,       # keeps scores consistent between runs
             )
             break
         except groq.RateLimitError as e:
             msg = str(e).lower()
-            # Har model ki limit alag hai. Din ki limit khatam = rukne ka fayda nahi, agla model lo.
+            # Each model has its own quota. Waiting does not help with a daily limit, so switch.
             if "per day" in msg or waits >= 3:
-                _next_model(models, f"{model} ki free limit khatam")
+                _next_model(models, f"{model} is out of free quota")
                 waits = 0
                 continue
-            # Minute wali limit: thoda ruko, phir try karo
+            # Per-minute limit: wait a little and try again.
             waits += 1
-            print(f"    Groq minute limit, {20 * waits}s ruk raha hoon (atka nahi hai)...", flush=True)
+            print(f"    Groq per-minute limit, waiting {20 * waits}s...", flush=True)
             time.sleep(20 * waits)
         except groq.NotFoundError:
-            _next_model(models, f"{model} Groq pe nahi hai")
+            _next_model(models, f"{model} is not available on Groq")
 
     try:
         data = json.loads(resp.choices[0].message.content)

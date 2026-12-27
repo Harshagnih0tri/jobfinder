@@ -1,8 +1,8 @@
-"""SQLite tracker. Kaam: jo job ek baar dekh li, wo dobara na aaye.
+"""SQLite tracker, so a job that was seen once does not come back.
 
-Duplicate check do tarah se:
-1. Same id (same source ki same job)
-2. Same company + title (ek hi job LinkedIn aur Naukri dono pe)
+A job is a duplicate if it has:
+1. the same id (same job on the same platform), or
+2. the same company and title (one job posted on LinkedIn and Naukri)
 """
 import sqlite3
 from datetime import date

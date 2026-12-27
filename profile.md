@@ -1,4 +1,4 @@
-# Candidate profile (Groq ise padh ke har job ko score karta hai)
+# Candidate profile (the LLM scores every job against this)
 
 Name: Harsh Sharma
 Status: Fresher, B.Tech AI & ML 2026 (CGPA 7.5). Immediate joiner. Based in Bengaluru.

@@ -1,7 +1,7 @@
-"""Job Finder pipeline: har platform se jobs -> dedupe -> filter -> score -> HAR platform ke top 5 -> Telegram.
+"""Job Finder pipeline: fetch -> dedupe -> filter -> score -> top 5 per platform -> Telegram.
 
-Chalao:  python main.py          (asli run, Telegram pe bhejega)
-         python main.py --dry    (sirf terminal pe dikhayega, Telegram nahi)
+Run:  python main.py          (real run, sends to Telegram)
+      python main.py --dry    (prints to the terminal only)
 """
 import sys
 from itertools import zip_longest
@@ -16,7 +16,7 @@ import scorer
 import telegram_bot
 from sources import adzuna, indeed, instahyre, internshala, linkedin, naukri, wellfound
 
-# Order matter karta hai: ek hi job do platform pe ho to pehle wale platform mein dikhegi.
+# Order matters: a job found on two platforms is shown under the first one.
 SOURCES = [naukri, linkedin, wellfound, instahyre, internshala, indeed, adzuna]
 
 
@@ -25,7 +25,7 @@ def main(dry=False):
     profile = Path("profile.md").read_text(encoding="utf-8")
     con = db.connect(config.DB_PATH)
 
-    # 1. Fetch: har platform alag. Ek fail ho to baaki chalte rahein.
+    # 1. Fetch each platform separately, so one failure does not stop the rest.
     fetched = []
     for source in SOURCES:
         try:
@@ -35,7 +35,7 @@ def main(dry=False):
         except Exception as e:
             print(f"{source.NAME:12} [skip] {e}")
 
-    # 2. Dedupe: jo pehle dekh chuke ya aaj do jagah aayi, hatao
+    # 2. Drop jobs seen on an earlier day or twice today.
     new_jobs, seen_now = [], set()
     for job in fetched:
         key = db.dedupe_key(job)
@@ -45,7 +45,7 @@ def main(dry=False):
         new_jobs.append(job)
     print(f"New: {len(new_jobs)}")
 
-    # 3. Hard filter: senior / 3+ saal / scam / agency yahin hatao (LLM ki limit bachti hai)
+    # 3. Drop senior, 3+ years, scam and agency posts here, which saves LLM quota.
     kept = []
     for job in new_jobs:
         why = filters.reject_reason(job)
@@ -56,7 +56,7 @@ def main(dry=False):
             kept.append(job)
     print(f"After filter: {len(kept)} (removed {len(new_jobs) - len(kept)})")
 
-    # 4. Platform-wise group, har platform ki max MAX_SCORE_PER_SOURCE
+    # 4. Group by platform, at most MAX_SCORE_PER_SOURCE each.
     by_source = {}
     for job in kept:
         by_source.setdefault(job["source"], []).append(job)
@@ -64,7 +64,7 @@ def main(dry=False):
         by_source[name] = by_source[name][:config.MAX_SCORE_PER_SOURCE]
 
     # 5. Score round-robin (Naukri 1, LinkedIn 1, ..., Naukri 2, ...).
-    #    Groq limit beech mein khatam ho to bhi har platform ki kuch jobs score ho chuki hongi.
+    #    If the Groq quota runs out midway, every platform still has some scored jobs.
     queue = [j for group in zip_longest(*by_source.values()) for j in group if j]
     scored = []
     for i, job in enumerate(queue, 1):
@@ -72,13 +72,13 @@ def main(dry=False):
         try:
             job["score"], job["reason"] = scorer.score(job, profile, config.GROQ_MODELS)
         except scorer.OutOfQuota:
-            print(f"\n  Aaj ki Groq limit khatam. {len(queue) - i + 1} jobs kal score hongi.")
+            print(f"\n  Groq quota is used up for today. {len(queue) - i + 1} jobs will be scored tomorrow.")
             break
         scored.append(job)
         print(f"  [{i}/{len(queue)}] {job['score']:>2}/10  {job['source']:11} "
               f"{job['title'][:40]} @ {job['company'][:20]}")
 
-    # 6. Har platform ke top N
+    # 6. Top N of each platform.
     messages, top_ids = [], set()
     for source in SOURCES:
         good = sorted((j for j in scored if j["source"] == source.NAME and j["score"] >= config.MIN_SCORE),
@@ -93,7 +93,7 @@ def main(dry=False):
         print("\n" + "\n\n".join(messages))
         return
 
-    # 7. Bhejo, phir save karo. Save baad mein, taaki send fail ho to kal job dobara aaye.
+    # 7. Send first, save after. If sending fails, the jobs come back tomorrow.
     for m in messages:
         telegram_bot.send(m)
     for job in scored:

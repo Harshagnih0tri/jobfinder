@@ -1,9 +1,9 @@
-"""Saari settings ek jagah. Kuch badalna ho to yahin badlo, baaki code ko mat chhedo."""
+"""All settings in one place."""
 
-# Har query alag search banegi. Zyada queries = zyada jobs, par API calls bhi zyada.
+# Each query is a separate search. More queries find more jobs but use more API calls.
 SEARCH_QUERIES = [
-    # Adzuna query ke SAARE shabd dhoondhta hai, isliye "fresher" mat likho:
-    # zyaadatar posts mein wo shabd hota hi nahi. Fresher filter + Groq khud chhaant lete hain.
+    # Adzuna matches every word of the query, so "fresher" is left out: most posts do not
+    # use that word. The filter and the LLM handle experience later.
     "software engineer",
     "python developer",
     "machine learning",
@@ -16,9 +16,9 @@ SEARCH_QUERIES = [
     "graduate engineer trainee",
 ]
 
-# Apify wale platforms (Naukri, LinkedIn, Indeed, Internshala, Instahyre) ki queries.
-# Har query = ek paid Apify run, isliye kam aur broad rakho.
-# Kharcha ~$4/mahina, Apify ke $5 free credit ke andar. Badhane se pehle Apify billing dekh lena.
+# Queries for the Apify platforms (Naukri, LinkedIn, Indeed, Internshala, Instahyre).
+# Each query is a paid Apify run, so keep them few and broad.
+# Costs about $4 a month, inside the $5 free credit. Check Apify billing before adding more.
 APIFY_QUERIES = [
     "software engineer",
     "python developer",
@@ -29,21 +29,21 @@ APIFY_RESULTS_PER_QUERY = 8
 INSTAHYRE_MAX = 15
 
 LOCATION = "bangalore"
-# Experience: isse zyada saal maangne wali job code hi hata dega (LLM tak nahi jayegi)
+# Jobs asking for more years than this are dropped before the LLM.
 MAX_YEARS = 2
 
-MAX_DAYS_OLD = 3          # sirf pichhle 3 din ki jobs
+MAX_DAYS_OLD = 3          # only jobs from the last 3 days
 RESULTS_PER_QUERY = 30
 
-# Groq free limit ~100 requests/din/model. Har platform ki max itni jobs score hongi.
-# Baaki jobs agle run mein score ho jaayengi, kyunki wo DB mein save nahi hoti.
-MAX_SCORE_PER_SOURCE = 15     # har platform ki max itni jobs score hongi
+# Groq allows about 100 free requests per model per day. Jobs left over are not saved
+# to the database, so the next run scores them.
+MAX_SCORE_PER_SOURCE = 15     # most jobs to score per platform
 
-TOP_N = 5                 # HAR platform se kitni jobs Telegram pe
-MIN_SCORE = 6             # 10 mein se isse kam score wali jobs nahi bhejega
+TOP_N = 5                 # jobs per platform to send on Telegram
+MIN_SCORE = 6             # out of 10; lower scores are not sent
 
-# Groq ke free models, order mein. Har model ki din ki limit ALAG hai:
-# pehle ki khatam hui to code agla use karega. Koi model hat jaye to list se nikaal do.
+# Free Groq models, in order. Each has its own daily quota, so when one runs out the
+# scorer moves to the next. Remove a model from the list if Groq retires it.
 GROQ_MODELS = [
     "openai/gpt-oss-120b",
     "openai/gpt-oss-20b",
